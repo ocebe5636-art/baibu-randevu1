@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAİBÜ Görüşme ve Randevu Talep Sistemi — Prof. Dr. Nihat Daldal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Gerçek ve okutulabilir QR kod üretimi için qrcodejs CDN kütüphanesi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            baibu: {
+              navy: '#0d243b',
+              navyDark: '#071524',
+              navyLight: '#163757',
+              gold: '#c59b47',
+              goldLight: '#e2be72',
+              cream: '#f7f5ef',
+            },
+          },
+          boxShadow: {
+            card: '0 10px 30px -10px rgba(13, 36, 59, 0.12)',
+            goldGlow: '0 0 0 1px rgba(197, 155, 71, 0.35), 0 10px 25px -8px rgba(13, 36, 59, 0.25)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle academic pattern background using radial gradients */
+    .academic-bg {
+      background-color: #f4f6f8;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(13, 36, 59, 0.06) 0px, transparent 50%),
+        radial-gradient(at 90% 20%, rgba(197, 155, 71, 0.09) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(13, 36, 59, 0.05) 0px, transparent 55%);
+    }
+
+    /* Smooth tab & modal transitions */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Custom scrollbar for request list */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef2f6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b8c4d0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0d243b;
+    }
+  </style>
+</head>
+<body class="academic-bg min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Üst Kurumsal Başlık Şeridi (Kapı Ekranı Temasıyla Uyumlu) -->
+  <header class="bg-gradient-to-r from-baibu-navyDark via-baibu-navy to-baibu-navyLight text-white border-b-2 border-baibu-gold sticky top-0 z-30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Sol: Kurum & Akademisyen Kimliği -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- BAİBÜ İlhamlı Kurumsal Amblem (SVG) -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white text-baibu-navy border-2 border-baibu-gold flex items-center justify-center shrink-0 shadow">
+          <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="#0d243b" stroke-width="2.2" />
+            <circle cx="24" cy="24" r="16" stroke="#c59b47" stroke-width="1.3" stroke-dasharray="2 2" />
+            <path d="M24 11C19.5 16 18 20.5 24 26C30 20.5 28.5 16 24 11Z" fill="#0d243b" />
+            <path d="M13 25C18 23.5 21.5 25 24 31C18.5 32 14.5 29.5 13 25Z" fill="#c59b47" />
+            <path d="M35 25C30 23.5 26.5 25 24 31C29.5 32 33.5 29.5 35 25Z" fill="#c59b47" />
+            <circle cx="24" cy="24" r="2.5" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-baibu-goldLight truncate">
+            Bolu Abant İzzet Baysal Üniversitesi • Kapı Panosu Entegrasyonu
+          </p>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">
+            Prof. Dr. Nihat Daldal
+            <span class="hidden md:inline text-sm font-normal text-slate-300 ml-2">• Görüşme ve Randevu Portalı</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Sağ: E-posta & QR Kod Modal Butonu -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a
+          href="mailto:nihatdaldal@ibu.edu.tr"
+          class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-slate-100 transition"
+          title="E-posta Gönder"
+        >
+          <svg class="w-4 h-4 text-baibu-goldLight" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>nihatdaldal@ibu.edu.tr</span>
+        </a>
+
+        <button
+          type="button"
+          id="openQrModalBtn"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-baibu-gold hover:bg-baibu-goldLight text-baibu-navyDark font-semibold text-xs sm:text-sm shadow transition active:scale-[0.99]"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2z" />
+          </svg>
+          <span>QR Kod &amp; Pano</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Kapsayıcısı -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 1. CANLI DURUM BANDI & HIZLI DURUM KONTROLÜ -->
+    <section aria-label="Canlı Akademisyen Durumu" class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+      <div class="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <!-- Sol: Mevcut Durum Göstergesi -->
+        <div class="flex items-start sm:items-center gap-4">
+          <div id="statusBadgeIcon" class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border transition-colors duration-200 bg-emerald-50 border-emerald-200 text-emerald-700">
+            <span id="statusPulseDot" class="w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 animate-pulse"></span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kapı Panosu Canlı Durumu</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+                Yerel Senkronize
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
+              <h2 id="currentStatusTitle" class="text-xl sm:text-2xl font-extrabold text-baibu-navy">Müsait (Ofiste)</h2>
+              <span id="returnTimeText" class="text-sm font-medium text-slate-600">• Tahmini Dönüş: —</span>
+            </div>
+            <p id="statusDescriptionText" class="text-xs sm:text-sm text-slate-500 mt-1">
+              Ofis saatleri içerisinde yüz yüze görüşme veya randevu talebi bırakabilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sağ: Hızlı Durum Değiştirme & Tahmini Dönüş Ayarı (Simülasyon / Hoca Kontrolü) -->
+        <div class="bg-baibu-cream/80 border border-baibu-gold/30 rounded-xl p-3.5 lg:max-w-md w-full space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-baibu-navy">
+              Hızlı Durum Simülasyonu
+            </span>
+            <span id="lastUpdatedLabel" class="text-[11px] text-slate-500">Güncellendi: Şimdi</span>
+          </div>
+
+          <!-- Durum Seçim Butonları -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Durum Seçenekleri">
+            <button type="button" data-status-btn="available" class="status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition text-center">
+              Müsait
+            </button>
+            <button type="button" data-status-btn="in_class" class="status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition text-center">
+              Derste
+            </button>
+            <button type="button" data-status-btn="in_meeting" class="status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition text-center">
+              Toplantıda
+            </button>
+            <button type="button" data-status-btn="out_of_office" class="status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition text-center">
+              Dışarıda
+            </button>
+          </div>
+
+          <!-- Tahmini Dönüş Saati Girdisi -->
+          <div class="flex items-center gap-2 pt-0.5">
+            <label for="returnTimeInput" class="text-xs font-medium text-slate-600 shrink-0">
+              Tahmini Dönüş:
+            </label>
+            <input
+              type="text"
+              id="returnTimeInput"
+              placeholder="Örn: 14:30 veya Yarın 09:30"
+              class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy"
+            />
+            <button
+              type="button"
+              id="saveReturnTimeBtn"
+              class="px-3 py-1.5 rounded-lg bg-baibu-navy hover:bg-baibu-navyLight text-white text-xs font-semibold transition shrink-0"
+            >
+              Uygula
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bildirim / Mesaj Kutusu (alert() yerine kullanılır) -->
+    <div id="toastBanner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 animate-fade-in" role="status" aria-live="polite">
+      <div class="flex items-center gap-2.5">
+        <span id="toastIcon" class="shrink-0"></span>
+        <span id="toastMessage"></span>
+      </div>
+      <button type="button" id="closeToastBtn" class="text-xs opacity-70 hover:opacity-100 font-semibold px-2 py-0.5 rounded">
+        Kapat
+      </button>
+    </div>
+
+    <!-- Üst Sekme Navigasyonu (Randevu Formu & Talep Kuyruğu) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-sm" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          id="tabFormBtn"
+          aria-selected="true"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-baibu-navy text-white shadow transition flex items-center gap-2"
+        >
+          <svg class="w-4 h-4 text-baibu-goldLight" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Randevu / Görüşme Talebi</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tabQueueBtn"
+          aria-selected="false"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-baibu-navy transition flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Gönderilen Talepler</span>
+          <span id="queueCountBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-baibu-gold/20 text-baibu-navy">
+            0
+          </span>
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-500 flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-baibu-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Talepler bu tarayıcıda (<code class="text-slate-700 font-semibold">localStorage</code>) saklanır.</span>
+      </div>
+    </div>
+
+    <!-- GÖRÜNÜM 1: RANDEVU / GÖRÜŞME TALEP FORMU + ÖZET / ONAY ALANI -->
+    <div id="viewFormSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+
+      <!-- Sol/Ana Sütun: Randevu Formu (7 Sütun) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+        <div class="bg-baibu-navy px-5 sm:px-6 py-4 border-b-2 border-baibu-gold flex items-center justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Görüşme Talep Formu</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Ofis veya çevrimiçi görüşme talebinizi eksiksiz doldurunuz.</p>
+          </div>
+          <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-baibu-goldLight">
+            Öğrenci Portalı
+          </span>
+        </div>
+
+        <form id="appointmentForm" class="p-5 sm:p-6 space-y-4" novalidate>
+          <!-- Ad Soyad & Öğrenci Numarası -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="studentName" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Ad Soyad <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentName"
+                name="studentName"
+                required
+                placeholder="Örn: Ayşe Yılmaz"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition"
+              />
+              <p id="errStudentName" class="hidden mt-1 text-xs text-rose-600 font-medium">Lütfen adınızı ve soyadınızı giriniz.</p>
+            </div>
+
+            <div>
+              <label for="studentNumber" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Öğrenci Numarası <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentNumber"
+                name="studentNumber"
+                required
+                placeholder="Örn: 21120205045"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition"
+              />
+              <p id="errStudentNumber" class="hidden mt-1 text-xs text-rose-600 font-medium">Lütfen geçerli bir öğrenci numarası giriniz.</p>
+            </div>
+          </div>
+
+          <!-- E-posta & Görüşme Türü -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="studentEmail" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                E-posta Adresi <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="email"
+                id="studentEmail"
+                name="studentEmail"
+                required
+                placeholder="ogrenci@ibu.edu.tr"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition"
+              />
+              <p id="errStudentEmail" class="hidden mt-1 text-xs text-rose-600 font-medium">Lütfen geçerli bir e-posta adresi giriniz.</p>
+            </div>
+
+            <div>
+              <label for="meetingType" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Görüşme Türü <span class="text-rose-600">*</span>
+              </label>
+              <select
+                id="meetingType"
+                name="meetingType"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition"
+              >
+                <option value="Tez / Bitirme Projesi">Tez / Bitirme Projesi</option>
+                <option value="Ders / Ödev Danışmanlığı">Ders / Ödev Danışmanlığı</option>
+                <option value="Akademik / Staj">Akademik / Staj</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tercih Edilen Gün & Saat Aralığı -->
+          <div>
+            <label for="preferredSlot" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+              Tercih Edilen Gün &amp; Saat Aralığı <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="preferredSlot"
+              name="preferredSlot"
+              required
+              placeholder="Örn: Cuma 13:30 - 15:00 veya Pazartesi Öğleden Sonra"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition"
+            />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <span class="text-[11px] text-slate-400 self-center mr-1">Hızlı Seç:</span>
+              <button type="button" data-slot="Bugün Müsait Olduğunuz İlk Saat" class="quick-slot-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-baibu-navy hover:text-white text-slate-700 font-medium transition">
+                Bugün İlk Uygun Saat
+              </button>
+              <button type="button" data-slot="Yarın 10:00 - 12:00" class="quick-slot-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-baibu-navy hover:text-white text-slate-700 font-medium transition">
+                Yarın 10:00 - 12:00
+              </button>
+              <button type="button" data-slot="Yarın 14:00 - 16:00" class="quick-slot-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-baibu-navy hover:text-white text-slate-700 font-medium transition">
+                Yarın 14:00 - 16:00
+              </button>
+            </div>
+            <p id="errPreferredSlot" class="hidden mt-1 text-xs text-rose-600 font-medium">Lütfen tercih ettiğiniz gün ve saat aralığını belirtiniz.</p>
+          </div>
+
+          <!-- Kısa Mesaj / Konu -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="messageTopic" class="block text-xs font-semibold uppercase tracking-wide text-slate-700">
+                Kısa Mesaj / Konu <span class="text-rose-600">*</span>
+              </label>
+              <span id="charCountLabel" class="text-[11px] text-slate-400">0 / 400</span>
+            </div>
+            <textarea
+              id="messageTopic"
+              name="messageTopic"
+              rows="3"
+              maxlength="400"
+              required
+              placeholder="Görüşmek istediğiniz konuyu veya sorunuzu kısaca yazınız..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-baibu-gold focus:border-baibu-navy transition resize-y"
+            ></textarea>
+            <p id="errMessageTopic" class="hidden mt-1 text-xs text-rose-600 font-medium">Lütfen kısa bir görüşme konusu veya mesaj yazınız.</p>
+          </div>
+
+          <!-- Form Butonları -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <button
+              type="reset"
+              id="resetFormBtn"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition"
+            >
+              Formu Temizle
+            </button>
+            <button
+              type="submit"
+              id="submitAppointmentBtn"
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-baibu-navy to-baibu-navyLight hover:from-baibu-navyLight hover:to-baibu-navy text-white font-bold text-sm shadow-goldGlow border border-baibu-gold/60 transition flex items-center justify-center gap-2 active:scale-[0.99]"
+            >
+              <svg class="w-4 h-4 text-baibu-goldLight" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              <span>Randevu Talebi Gönder</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sağ Sütun: Onay Kartı & Kapı Ekranı / QR Hızlı Bilgi (5 Sütun) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Anlık Onay Kartı (Yeni talep gönderildiğinde veya son talep seçildiğinde öne çıkar) -->
+        <div id="confirmationCard" class="bg-white rounded-2xl border-2 border-baibu-gold/60 shadow-card overflow-hidden">
+          <div class="bg-gradient-to-r from-baibu-navy to-baibu-navyLight px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-white">
+              <svg class="w-5 h-5 text-baibu-goldLight shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <h3 id="confirmationHeading" class="text-sm sm:text-base font-bold">Son Talep &amp; Randevu Özeti</h3>
+            </div>
+            <span id="confirmationRefBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-baibu-gold text-baibu-navyDark">
+              —
+            </span>
+          </div>
+
+          <div id="confirmationBody" class="p-5 space-y-3.5">
+            <!-- Dinamik olarak doldurulur -->
+          </div>
+        </div>
+
+        <!-- Kapı Panosu & QR Bilgilendirme Kartı -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-baibu-gold">
+                2. Ekran — QR &amp; Randevu Modülü
+              </span>
+              <h4 class="text-base font-bold text-baibu-navy mt-0.5">
+                Kapı Önü Akıllı Erişim
+              </h4>
+            </div>
+            <button
+              type="button"
+              id="openQrModalBtnSecondary"
+              class="px-3 py-1.5 rounded-lg bg-baibu-cream hover:bg-baibu-gold/20 border border-baibu-gold/40 text-baibu-navy text-xs font-semibold transition shrink-0"
+            >
+              QR Kodu Büyüt
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Kapı üzerindeki DGUS panosunun ikinci sayfasında yer alan QR kod okutularak bu sayfaya doğrudan ulaşılır. Öğrenciler isim, numara ve görüşme konusunu bırakarak talep oluşturabilir.
+          </p>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2 text-xs text-slate-600">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-700">Akademisyen:</span>
+              <span>Prof. Dr. Nihat Daldal</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-700">Kurum:</span>
+              <span>BAİBÜ</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-700">İletişim:</span>
+              <span class="font-medium text-baibu-navy">nihatdaldal@ibu.edu.tr</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GÖRÜNÜM 2: GÖNDERİLEN TALEPLER KUYRUĞU -->
+    <div id="viewQueueSection" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h3 class="text-lg font-bold text-baibu-navy">Yönetim / Gelen Talepler</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Gelen öğrenci randevu taleplerini onaylayabilir, reddedebilir, özetini görebilir veya silebilirsiniz.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="filterStatusSelect"
+              aria-label="Talep Durumuna Göre Filtrele"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-baibu-gold"
+            >
+              <option value="all">Tüm Talepler</option>
+              <option value="Beklemede">Beklemede</option>
+              <option value="Onaylandı">Onaylandı</option>
+              <option value="Reddedildi">Reddedildi</option>
+              <option value="Görüşüldü">Görüşüldü</option>
+            </select>
+
+            <button
+              type="button"
+              id="clearAllRequestsBtn"
+              class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition"
+            >
+              Listeyi Temizle
+            </button>
+          </div>
+        </div>
+
+        <!-- Talep Kartları Listesi -->
+        <div id="requestsListContainer" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- JS ile doldurulur -->
+        </div>
+
+        <!-- Boş Durum Görünümü -->
+        <div id="emptyQueueState" class="hidden py-12 text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+          </div>
+          <h4 class="text-sm font-bold text-slate-700">Henüz kayıtlı randevu talebi bulunmuyor</h4>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">
+            "Randevu / Görüşme Talebi" sekmesinden yeni bir talep oluşturduğunuzda burada listelenecektir.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Alt Bilgi (Footer) -->
+  <footer class="bg-baibu-navyDark text-slate-300 border-t border-baibu-gold/40 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="w-2 h-2 rounded-full bg-baibu-gold shrink-0"></span>
+        <span>Bolu Abant İzzet Baysal Üniversitesi • Bitirme Projesi Kapı Panosu Randevu Modülü</span>
+      </div>
+      <div class="text-slate-400">
+        Prof. Dr. Nihat Daldal • <span class="text-baibu-goldLight">nihatdaldal@ibu.edu.tr</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- QR KOD ÜRETİCİ & ÖNİZLEME MODALI -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-baibu-navyDark/75 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full border-2 border-baibu-gold shadow-2xl overflow-hidden animate-fade-in">
+      <div class="bg-baibu-navy px-5 py-4 flex items-center justify-between border-b border-baibu-gold/50">
+        <div>
+          <h3 id="qrModalTitle" class="text-base font-bold text-white">Görüşme Sayfası QR Kodu</h3>
+          <p class="text-xs text-slate-300">DGUS 2. sayfa veya poster için bağlantı üretin</p>
+        </div>
+        <button
+          type="button"
+          id="closeQrModalBtn"
+          aria-label="Modalı Kapat"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Hedef URL Girdisi (Yerel dosya veya yayınlanmış URL özelleştirilebilir) -->
+        <div>
+          <label for="qrTargetUrlInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1">
+            QR Kod Hedef Bağlantısı
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="qrTargetUrlInput"
+              class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-baibu-gold"
+            />
+            <button
+              type="button"
+              id="regenerateQrBtn"
+              class="px-3 py-2 rounded-xl bg-baibu-navy hover:bg-baibu-navyLight text-white text-xs font-semibold transition shrink-0"
+            >
+              Üret
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">
+            Kamerayla okutmak için uygulamayı bir web sunucusu/URL üzerinden açın veya dilediğiniz bağlantıyı girin.
+          </p>
+        </div>
+
+        <!-- Gerçek ve Okutulabilir QR Kod (qrcodejs) -->
+        <div class="flex flex-col items-center justify-center bg-baibu-cream/70 border border-baibu-gold/30 rounded-2xl p-4">
+          <div id="qrCodeContainer" class="rounded-xl bg-white p-3 shadow-sm border border-slate-200 flex items-center justify-center min-h-[224px] min-w-[224px]"></div>
+          <span class="mt-2.5 text-xs font-bold text-baibu-navy">PROF. DR. NİHAT DALDAL • BAİBÜ</span>
+          <span id="qrPreviewUrlLabel" class="text-[11px] text-slate-500 break-all text-center mt-0.5 max-w-full"></span>
+        </div>
+
+        <!-- Kopyalama & İndirme Butonları -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="copyQrUrlBtn"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-baibu-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Bağlantıyı Kopyala</span>
+          </button>
+
+          <button
+            type="button"
+            id="downloadQrPngBtn"
+            class="px-3.5 py-2.5 rounded-xl bg-baibu-gold hover:bg-baibu-goldLight text-baibu-navyDark text-xs font-bold transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>PNG İndir</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onay / Silme için Özel Modal (confirm() yerine kullanılır) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-baibu-navyDark/70 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="bg-white rounded-2xl max-w-sm w-full border border-slate-200 shadow-2xl p-5 space-y-4 animate-fade-in">
+      <div class="space-y-1">
+        <h3 id="confirmModalTitle" class="text-base font-bold text-baibu-navy">İşlemi Onayla</h3>
+        <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          id="cancelConfirmBtn"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition"
+        >
+          Vazgeç
+        </button>
+        <button
+          type="button"
+          id="acceptConfirmBtn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition"
+        >
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BAİBÜ Akademisyen Kapı Panosu — Randevu ve Görüşme Talep Sistemi
+     * Durum yönetimi ve talep kuyruğu localStorage üzerinde tutulur.
+     */
+    (function () {
+      'use strict';
+
+      // localStorage anahtarları
+      const STORAGE_KEYS = {
+        STATUS: 'baibu_faculty_status_v1',
+        REQUESTS: 'baibu_appointment_requests_v1',
+        SELECTED_ID: 'baibu_selected_request_id_v1',
+      };
+
+      // Akademisyen durum tanımları
+      const STATUS_CONFIG = {
+        available: {
+          key: 'available',
+          label: 'Müsait (Ofiste)',
+          shortLabel: 'Müsait',
+          description: 'Ofis saatleri içerisinde görüşme veya randevu talebi bırakabilirsiniz.',
+          badgeClasses: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+          dotClasses: 'bg-emerald-500 ring-4 ring-emerald-500/20 animate-pulse',
+          activeBtnClasses: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+        },
+        in_class: {
+          key: 'in_class',
+          label: 'Derste',
+          shortLabel: 'Derste',
+          description: 'Şu an ders anlatımındadır. Randevu talebi bırakabilir veya dönüş saatini kontrol edebilirsiniz.',
+          badgeClasses: 'bg-amber-50 border-amber-200 text-amber-800',
+          dotClasses: 'bg-amber-500 ring-4 ring-amber-500/20',
+          activeBtnClasses: 'bg-amber-600 text-white border-amber-600 shadow-sm',
+        },
+        in_meeting: {
+          key: 'in_meeting',
+          label: 'Toplantıda',
+          shortLabel: 'Toplantıda',
+          description: 'Kurul veya akademik toplantı halindedir. Kısa notunuzu bırakabilirsiniz.',
+          badgeClasses: 'bg-sky-50 border-sky-200 text-sky-800',
+          dotClasses: 'bg-sky-600 ring-4 ring-sky-600/20',
+          activeBtnClasses: 'bg-sky-700 text-white border-sky-700 shadow-sm',
+        },
+        out_of_office: {
+          key: 'out_of_office',
+          label: 'Ofis Dışında',
+          shortLabel: 'Dışarıda',
+          description: 'Şu an ofis dışında bulunmaktadır. Randevu talebiniz ilk fırsatta değerlendirilecektir.',
+          badgeClasses: 'bg-rose-50 border-rose-200 text-rose-700',
+          dotClasses: 'bg-rose-500 ring-4 ring-rose-500/20',
+          activeBtnClasses: 'bg-rose-600 text-white border-rose-600 shadow-sm',
+        },
+      };
+
+      // Uygulama bellek durumu
+      let state = {
+        status: {
+          code: 'available',
+          returnTime: '14:30',
+          updatedAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+        },
+        requests: [],
+        selectedRequestId: null,
+        activeTab: 'form',
+        filterStatus: 'all',
+        pendingConfirmCallback: null,
+      };
+
+      // DOM referansları
+      const dom = {
+        statusBadgeIcon: document.getElementById('statusBadgeIcon'),
+        statusPulseDot: document.getElementById('statusPulseDot'),
+        currentStatusTitle: document.getElementById('currentStatusTitle'),
+        returnTimeText: document.getElementById('returnTimeText'),
+        statusDescriptionText: document.getElementById('statusDescriptionText'),
+        lastUpdatedLabel: document.getElementById('lastUpdatedLabel'),
+        returnTimeInput: document.getElementById('returnTimeInput'),
+        saveReturnTimeBtn: document.getElementById('saveReturnTimeBtn'),
+        statusButtons: document.querySelectorAll('.status-toggle-btn'),
+
+        toastBanner: document.getElementById('toastBanner'),
+        toastIcon: document.getElementById('toastIcon'),
+        toastMessage: document.getElementById('toastMessage'),
+        closeToastBtn: document.getElementById('closeToastBtn'),
+
+        tabFormBtn: document.getElementById('tabFormBtn'),
+        tabQueueBtn: document.getElementById('tabQueueBtn'),
+        queueCountBadge: document.getElementById('queueCountBadge'),
+        viewFormSection: document.getElementById('viewFormSection'),
+        viewQueueSection: document.getElementById('viewQueueSection'),
+
+        appointmentForm: document.getElementById('appointmentForm'),
+        studentName: document.getElementById('studentName'),
+        studentNumber: document.getElementById('studentNumber'),
+        studentEmail: document.getElementById('studentEmail'),
+        meetingType: document.getElementById('meetingType'),
+        preferredSlot: document.getElementById('preferredSlot'),
+        messageTopic: document.getElementById('messageTopic'),
+        charCountLabel: document.getElementById('charCountLabel'),
+        resetFormBtn: document.getElementById('resetFormBtn'),
+        quickSlotButtons: document.querySelectorAll('.quick-slot-btn'),
+
+        errStudentName: document.getElementById('errStudentName'),
+        errStudentNumber: document.getElementById('errStudentNumber'),
+        errStudentEmail: document.getElementById('errStudentEmail'),
+        errPreferredSlot: document.getElementById('errPreferredSlot'),
+        errMessageTopic: document.getElementById('errMessageTopic'),
+
+        confirmationRefBadge: document.getElementById('confirmationRefBadge'),
+        confirmationBody: document.getElementById('confirmationBody'),
+
+        filterStatusSelect: document.getElementById('filterStatusSelect'),
+        clearAllRequestsBtn: document.getElementById('clearAllRequestsBtn'),
+        requestsListContainer: document.getElementById('requestsListContainer'),
+        emptyQueueState: document.getElementById('emptyQueueState'),
+
+        qrModal: document.getElementById('qrModal'),
+        openQrModalBtn: document.getElementById('openQrModalBtn'),
+        openQrModalBtnSecondary: document.getElementById('openQrModalBtnSecondary'),
+        closeQrModalBtn: document.getElementById('closeQrModalBtn'),
+        qrTargetUrlInput: document.getElementById('qrTargetUrlInput'),
+        regenerateQrBtn: document.getElementById('regenerateQrBtn'),
+        qrCodeContainer: document.getElementById('qrCodeContainer'),
+        qrPreviewUrlLabel: document.getElementById('qrPreviewUrlLabel'),
+        copyQrUrlBtn: document.getElementById('copyQrUrlBtn'),
+        downloadQrPngBtn: document.getElementById('downloadQrPngBtn'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        cancelConfirmBtn: document.getElementById('cancelConfirmBtn'),
+        acceptConfirmBtn: document.getElementById('acceptConfirmBtn'),
+      };
+
+      let toastTimer = null;
+
+      /**
+       * Kullanıcıya sayfa içi bildirim gösterir (alert kullanılmaz).
+       */
+      function showToast(message, type = 'info') {
+        if (!dom.toastBanner || !dom.toastMessage) return;
+
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+
+        const styles = {
+          success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+          error: 'bg-rose-50 border-rose-300 text-rose-900',
+          info: 'bg-baibu-cream border-baibu-gold text-baibu-navy',
+        };
+
+        const icons = {
+          success: '✓',
+          error: '!',
+          info: 'ℹ',
+        };
+
+        dom.toastBanner.className = `rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 animate-fade-in ${styles[type] || styles.info}`;
+        dom.toastIcon.textContent = icons[type] || icons.info;
+        dom.toastMessage.textContent = message;
+        dom.toastBanner.classList.remove('hidden');
+
+        toastTimer = setTimeout(() => {
+          dom.toastBanner.classList.add('hidden');
+        }, 4200);
+      }
+
+      /**
+       * HTML özel karakterlerini kaçırarak XSS riskini önler.
+       */
+      function escapeHtml(str) {
+        if (typeof str !== 'string') return '';
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Benzersiz kısa referans kodu üretir (Örn: BBU-8492).
+       */
+      function generateReferenceCode() {
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        return `BBU-${randomNum}`;
+      }
+
+      /**
+       * Örnek başlangıç talepleri oluşturur (ilk ziyaret için).
+       */
+      function getSeedRequests() {
+        return [
+          {
+            id: 'req-seed-1',
+            refCode: 'BBU-4108',
+            studentName: 'Mehmet Kaya',
+            studentNumber: '20120205019',
+            studentEmail: 'mehmet.kaya@ibu.edu.tr',
+            meetingType: 'Tez / Bitirme Projesi',
+            preferredSlot: 'Bugün 15:00 - 15:30',
+            messageTopic: 'Bitirme projesi sensör haberleşme modülü ve DGUS ekran entegrasyonu hakkında danışma.',
+            status: 'Beklemede',
+            createdAt: 'Bugün, 10:15',
+          },
+          {
+            id: 'req-seed-2',
+            refCode: 'BBU-7392',
+            studentName: 'Elif Demir',
+            studentNumber: '21120205088',
+            studentEmail: 'elif.demir@ibu.edu.tr',
+            meetingType: 'Ders / Ödev Danışmanlığı',
+            preferredSlot: 'Yarın 10:30 - 11:00',
+            messageTopic: 'Mikrodenetleyiciler dersi dönem projesi rapor taslağı kontrolü.',
+            status: 'Onaylandı',
+            createdAt: 'Dün, 16:40',
+          },
+        ];
+      }
+
+      /**
+       * Verileri localStorage'dan yükler.
+       */
+      function loadFromStorage() {
+        try {
+          const savedStatus = localStorage.getItem(STORAGE_KEYS.STATUS);
+          if (savedStatus) {
+            const parsed = JSON.parse(savedStatus);
+            if (parsed && STATUS_CONFIG[parsed.code]) {
+              state.status = {
+                code: parsed.code,
+                returnTime: typeof parsed.returnTime === 'string' ? parsed.returnTime : '',
+                updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : 'Şimdi',
+              };
+            }
+          }
+        } catch (err) {
+          console.error('Durum bilgisi okunamadı:', err);
+        }
+
+        try {
+          const savedRequests = localStorage.getItem(STORAGE_KEYS.REQUESTS);
+          if (savedRequests !== null) {
+            const parsedReq = JSON.parse(savedRequests);
+            state.requests = Array.isArray(parsedReq) ? parsedReq : [];
+          } else {
+            state.requests = getSeedRequests();
+            saveRequestsToStorage();
+          }
+        } catch (err) {
+          console.error('Talepler okunamadı:', err);
+          state.requests = getSeedRequests();
+        }
+
+        try {
+          const savedSelected = localStorage.getItem(STORAGE_KEYS.SELECTED_ID);
+          if (savedSelected) {
+            state.selectedRequestId = savedSelected;
+          } else if (state.requests.length > 0) {
+            state.selectedRequestId = state.requests[0].id;
+          }
+        } catch (err) {
+          console.error('Seçili talep okunamadı:', err);
+        }
+      }
+
+      /**
+       * Akademisyen durumunu localStorage'a kaydeder.
+       */
+      function saveStatusToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.STATUS, JSON.stringify(state.status));
+        } catch (err) {
+          console.error('Durum kaydedilemedi:', err);
+        }
+      }
+
+      /**
+       * Randevu taleplerini localStorage'a kaydeder.
+       */
+      function saveRequestsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.REQUESTS, JSON.stringify(state.requests));
+        } catch (err) {
+          console.error('Talepler kaydedilemedi:', err);
+        }
+      }
+
+      /**
+       * Canlı durum bandı ve buton stillerini günceller.
+       */
+      function renderStatusBanner() {
+        const cfg = STATUS_CONFIG[state.status.code] || STATUS_CONFIG.available;
+
+        dom.statusBadgeIcon.className = `w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border transition-colors duration-200 ${cfg.badgeClasses}`;
+        dom.statusPulseDot.className = `w-4 h-4 rounded-full ${cfg.dotClasses}`;
+        dom.currentStatusTitle.textContent = cfg.label;
+
+        const trimmedReturn = (state.status.returnTime || '').trim();
+        dom.returnTimeText.textContent = trimmedReturn
+          ? `• Tahmini Dönüş: ${trimmedReturn}`
+          : '• Tahmini Dönüş: Belirtilmedi';
+
+        dom.statusDescriptionText.textContent = cfg.description;
+        dom.lastUpdatedLabel.textContent = `Güncellendi: ${state.status.updatedAt}`;
+
+        if (document.activeElement !== dom.returnTimeInput) {
+          dom.returnTimeInput.value = state.status.returnTime || '';
+        }
+
+        dom.statusButtons.forEach((btn) => {
+          const btnCode = btn.getAttribute('data-status-btn');
+          const btnCfg = STATUS_CONFIG[btnCode];
+          const isActive = btnCode === state.status.code;
+
+          btn.className = isActive
+            ? `status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition text-center ${btnCfg.activeBtnClasses}`
+            : 'status-toggle-btn px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition text-center';
+        });
+      }
+
+      /**
+       * Akademisyen durumunu değiştirir.
+       */
+      function setFacultyStatus(newCode, customReturnTime) {
+        if (!STATUS_CONFIG[newCode]) return;
+
+        const nowTime = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        let returnVal = customReturnTime !== undefined ? customReturnTime.trim() : (state.status.returnTime || '').trim();
+
+        // Müsait seçildiğinde ve özel dönüş girilmediyse temiz görünüm
+        if (newCode === 'available' && customReturnTime === undefined && returnVal === '14:30') {
+          returnVal = 'Ofiste';
+        }
+
+        state.status = {
+          code: newCode,
+          returnTime: returnVal,
+          updatedAt: nowTime,
+        };
+
+        saveStatusToStorage();
+        renderStatusBanner();
+        showToast(`Kapı panosu durumu "${STATUS_CONFIG[newCode].label}" olarak güncellendi.`, 'info');
+      }
+
+      /**
+       * Onay kartını seçili veya en son talebe göre render eder.
+       */
+      function renderConfirmationCard() {
+        const selected =
+          state.requests.find((r) => r.id === state.selectedRequestId) ||
+          state.requests[0] ||
+          null;
+
+        if (!selected) {
+          dom.confirmationRefBadge.textContent = 'YOK';
+          dom.confirmationBody.innerHTML = `
+            <div class="text-center py-6 space-y-2">
+              <p class="text-sm font-semibold text-slate-700">Henüz görüntülenecek bir talep bulunmuyor</p>
+              <p class="text-xs text-slate-500">Soldaki formu doldurarak ilk randevu talebinizi oluşturabilirsiniz.</p>
+            </div>
+          `;
+          return;
+        }
+
+        state.selectedRequestId = selected.id;
+        try {
+          localStorage.setItem(STORAGE_KEYS.SELECTED_ID, selected.id);
+        } catch (err) {
+          // ignore storage error
+        }
+
+        dom.confirmationRefBadge.textContent = selected.refCode;
+
+        const statusBadgeMap = {
+          Beklemede: 'bg-amber-100 text-amber-800 border-amber-200',
+          Onaylandı: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          Reddedildi: 'bg-rose-100 text-rose-800 border-rose-200',
+          Görüşüldü: 'bg-slate-200 text-slate-800 border-slate-300',
+        };
+        const badgeStyle = statusBadgeMap[selected.status] || statusBadgeMap.Beklemede;
+
+        dom.confirmationBody.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <span class="text-xs text-slate-500">Talep Durumu</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+              ${escapeHtml(selected.status)}
+            </span>
+          </div>
+
+          <dl class="space-y-2 text-xs sm:text-sm">
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500 shrink-0">Öğrenci:</dt>
+              <dd class="font-semibold text-slate-800 text-right">${escapeHtml(selected.studentName)} <span class="text-slate-500 font-normal">(${escapeHtml(selected.studentNumber)})</span></dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500 shrink-0">Görüşme Türü:</dt>
+              <dd class="font-semibold text-baibu-navy text-right">${escapeHtml(selected.meetingType)}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-slate-500 shrink-0">Tercih Zamanı:</dt>
+              <dd class="font-medium text-slate-800 text-right">${escapeHtml(selected.preferredSlot)}</dd>
+            </div>
+            <div class="pt-1">
+              <dt class="text-xs text-slate-500 mb-1">Konu / Mesaj:</dt>
+              <dd class="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200/80 rounded-xl p-3 leading-relaxed">
+                ${escapeHtml(selected.messageTopic)}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="pt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Kayıt: ${escapeHtml(selected.createdAt)}</span>
+            <button
+              type="button"
+              id="jumpToQueueBtn"
+              class="font-semibold text-baibu-navy hover:underline"
+            >
+              Tüm Talepleri Gör →
+            </button>
+          </div>
+        `;
+
+        const jumpBtn = document.getElementById('jumpToQueueBtn');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => switchTab('queue'));
+        }
+      }
+
+      /**
+       * Talep kuyruğunu ve rozet sayacını render eder.
+       */
+      function renderQueue() {
+        dom.queueCountBadge.textContent = String(state.requests.length);
+
+        const filtered = state.filterStatus === 'all'
+          ? state.requests
+          : state.requests.filter((item) => item.status === state.filterStatus);
+
+        dom.requestsListContainer.innerHTML = '';
+
+        if (filtered.length === 0) {
+          dom.emptyQueueState.classList.remove('hidden');
+          return;
+        }
+
+        dom.emptyQueueState.classList.add('hidden');
+
+        filtered.forEach((req) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-baibu-gold/60 transition p-4 flex flex-col justify-between gap-3 shadow-xs';
+
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-baibu-navy text-baibu-goldLight">
+                  ${escapeHtml(req.refCode)}
+                </span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(req.createdAt)}</span>
+              </div>
+
+              <div>
+                <h4 class="text-sm font-bold text-slate-800">${escapeHtml(req.studentName)}</h4>
+                <p class="text-xs text-slate-500">${escapeHtml(req.studentNumber)} • ${escapeHtml(req.studentEmail)}</p>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-baibu-gold/15 text-baibu-navy">
+                  ${escapeHtml(req.meetingType)}
+                </span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700">
+                  ${escapeHtml(req.preferredSlot)}
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-700 bg-white border border-slate-200/80 rounded-lg p-2.5 leading-relaxed">
+                ${escapeHtml(req.messageTopic)}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="statusSelect-${escapeHtml(req.id)}" class="sr-only">Talep Durumu</label>
+                <select
+                  id="statusSelect-${escapeHtml(req.id)}"
+                  data-req-status-select="${escapeHtml(req.id)}"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-baibu-gold"
+                >
+                  <option value="Beklemede" ${req.status === 'Beklemede' ? 'selected' : ''}>Beklemede</option>
+                  <option value="Onaylandı" ${req.status === 'Onaylandı' ? 'selected' : ''}>Onaylandı</option>
+                  <option value="Reddedildi" ${req.status === 'Reddedildi' ? 'selected' : ''}>Reddedildi</option>
+                  <option value="Görüşüldü" ${req.status === 'Görüşüldü' ? 'selected' : ''}>Görüşüldü</option>
+                </select>
+
+                <button
+                  type="button"
+                  data-inspect-req="${escapeHtml(req.id)}"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-baibu-cream hover:bg-baibu-gold/25 text-baibu-navy border border-baibu-gold/40 transition"
+                >
+                  Özet
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-delete-req="${escapeHtml(req.id)}"
+                class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition"
+              >
+                Sil
+              </button>
+            </div>
+          `;
+
+          dom.requestsListContainer.appendChild(card);
+        });
+      }
+
+      /**
+       * Gerçek, telefon kamerasıyla okutulabilir QR kodu qrcodejs ile üretir.
+       */
+      function renderRealQrCode(text) {
+        if (!dom.qrCodeContainer) return;
+        const payload = (text || '').trim() || 'https://ibu.edu.tr';
+        dom.qrCodeContainer.innerHTML = '';
+
+        if (typeof QRCode === 'function') {
+          new QRCode(dom.qrCodeContainer, {
+            text: payload,
+            width: 200,
+            height: 200,
+            colorDark: '#0d243b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H,
+          });
+        } else {
+          dom.qrCodeContainer.innerHTML =
+            '<p class="text-xs text-rose-600 text-center px-3">QR kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.</p>';
+        }
+      }
+
+      /**
+       * QR Modalını açar ve güncel URL ile gerçek QR kodu çizer.
+       */
+      function openQrModal() {
+        const currentHref = window.location.href;
+        const defaultUrl =
+          currentHref && currentHref.startsWith('http')
+            ? currentHref
+            : 'https://ibu.edu.tr/randevu/nihat-daldal';
+
+        if (!dom.qrTargetUrlInput.value.trim()) {
+          dom.qrTargetUrlInput.value = defaultUrl;
+        }
+
+        updateQrPreview();
+        dom.qrModal.classList.remove('hidden');
+        dom.qrModal.classList.add('flex');
+      }
+
+      function closeQrModal() {
+        dom.qrModal.classList.add('hidden');
+        dom.qrModal.classList.remove('flex');
+      }
+
+      function updateQrPreview() {
+        const targetUrl = dom.qrTargetUrlInput.value.trim() || 'https://ibu.edu.tr';
+        renderRealQrCode(targetUrl);
+        dom.qrPreviewUrlLabel.textContent = targetUrl;
+      }
+
+      /**
+       * Bağlantıyı panoya kopyalar (execCommand öncelikli uyumluluk ile).
+       */
+      function copyTargetUrl() {
+        const textToCopy = dom.qrTargetUrlInput.value.trim();
+        if (!textToCopy) return;
+
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = textToCopy;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.left = '-9999px';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('Bağlantı panoya kopyalandı.', 'success');
+        } catch (err) {
+          showToast('Bağlantı kopyalanamadı.', 'error');
+        }
+      }
+
+      /**
+       * QR kod görselini PNG dosyası olarak indirir.
+       */
+      function downloadQrPng() {
+        try {
+          updateQrPreview();
+          const canvasEl = dom.qrCodeContainer.querySelector('canvas');
+          const imgEl = dom.qrCodeContainer.querySelector('img');
+          let dataUrl = '';
+
+          if (canvasEl && typeof canvasEl.toDataURL === 'function') {
+            dataUrl = canvasEl.toDataURL('image/png');
+          } else if (imgEl && imgEl.src) {
+            dataUrl = imgEl.src;
+          }
+
+          if (!dataUrl) {
+            showToast('İndirilecek QR görseli bulunamadı.', 'error');
+            return;
+          }
+
+          const link = document.createElement('a');
+          link.download = 'baibu-nihat-daldal-randevu-qr.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Gerçek QR kod PNG olarak indirildi.', 'success');
+        } catch (err) {
+          showToast('QR kod indirilirken bir hata oluştu.', 'error');
+        }
+      }
+
+      /**
+       * Randevu formu ve talep kuyruğu sekmeleri arasında geçiş yapar.
+       */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const isForm = tabName === 'form';
+
+        dom.viewFormSection.classList.toggle('hidden', !isForm);
+        dom.viewQueueSection.classList.toggle('hidden', isForm);
+
+        dom.tabFormBtn.setAttribute('aria-selected', String(isForm));
+        dom.tabQueueBtn.setAttribute('aria-selected', String(!isForm));
+
+        if (isForm) {
+          dom.tabFormBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-baibu-navy text-white shadow transition flex items-center gap-2';
+          dom.tabQueueBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-baibu-navy transition flex items-center gap-2';
+        } else {
+          dom.tabQueueBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-baibu-navy text-white shadow transition flex items-center gap-2';
+          dom.tabFormBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-baibu-navy transition flex items-center gap-2';
+        }
+      }
+
+      /**
+       * Silme/temizleme işlemleri için özel onay modalını açar.
+       */
+      function openConfirmModal(title, message, onConfirm) {
+        dom.confirmModalTitle.textContent = title;
+        dom.confirmModalMessage.textContent = message;
+        state.pendingConfirmCallback = onConfirm;
+        dom.confirmModal.classList.remove('hidden');
+        dom.confirmModal.classList.add('flex');
+      }
+
+      /**
+       * Özel onay modalını kapatır.
+       */
+      function closeConfirmModal() {
+        dom.confirmModal.classList.add('hidden');
+        dom.confirmModal.classList.remove('flex');
+        state.pendingConfirmCallback = null;
+      }
+
+      /**
+       * Randevu talep formunu doğrular ve yeni talebi localStorage'a kaydeder.
+       */
+      function handleFormSubmit(e) {
+        e.preventDefault();
+
+        const studentName = dom.studentName.value.trim();
+        const studentNumber = dom.studentNumber.value.trim();
+        const studentEmail = dom.studentEmail.value.trim();
+        const meetingType = dom.meetingType.value;
+        const preferredSlot = dom.preferredSlot.value.trim();
+        const messageTopic = dom.messageTopic.value.trim();
+
+        let isValid = true;
+
+        const validateField = (condition, inputEl, errEl) => {
+          if (!condition) {
+            inputEl.classList.add('border-rose-500');
+            errEl.classList.remove('hidden');
+            isValid = false;
+          } else {
+            inputEl.classList.remove('border-rose-500');
+            errEl.classList.add('hidden');
+          }
+        };
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        validateField(studentName.length >= 2, dom.studentName, dom.errStudentName);
+        validateField(studentNumber.length >= 4, dom.studentNumber, dom.errStudentNumber);
+        validateField(emailRegex.test(studentEmail), dom.studentEmail, dom.errStudentEmail);
+        validateField(preferredSlot.length >= 3, dom.preferredSlot, dom.errPreferredSlot);
+        validateField(messageTopic.length >= 5, dom.messageTopic, dom.errMessageTopic);
+
+        if (!isValid) {
+          showToast('Lütfen işaretli alanları eksiksiz ve doğru doldurunuz.', 'error');
+          return;
+        }
+
+        const now = new Date();
+        const createdAt = `Bugün, ${now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+
+        const newRequest = {
+          id: `req-${Date.now()}`,
+          refCode: generateReferenceCode(),
+          studentName,
+          studentNumber,
+          studentEmail,
+          meetingType,
+          preferredSlot,
+          messageTopic,
+          status: 'Beklemede',
+          createdAt,
+        };
+
+        state.requests.unshift(newRequest);
+        state.selectedRequestId = newRequest.id;
+        saveRequestsToStorage();
+        renderConfirmationCard();
+        renderQueue();
+
+        dom.appointmentForm.reset();
+        dom.charCountLabel.textContent = '0 / 400';
+        showToast(`Randevu talebiniz (${newRequest.refCode}) başarıyla oluşturuldu.`, 'success');
+      }
+
+      /**
+       * Tüm olay dinleyicilerini bağlar.
+       */
+      function bindEvents() {
+        // Durum butonları
+        dom.statusButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-status-btn');
+            setFacultyStatus(code);
+          });
+        });
+
+        // Tahmini dönüş saati kaydetme
+        dom.saveReturnTimeBtn.addEventListener('click', () => {
+          setFacultyStatus(state.status.code, dom.returnTimeInput.value);
+        });
+
+        dom.returnTimeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            setFacultyStatus(state.status.code, dom.returnTimeInput.value);
+          }
+        });
+
+        // Bildirim kapatma
+        dom.closeToastBtn.addEventListener('click', () => {
+          dom.toastBanner.classList.add('hidden');
+        });
+
+        // Sekme geçişleri
+        dom.tabFormBtn.addEventListener('click', () => switchTab('form'));
+        dom.tabQueueBtn.addEventListener('click', () => switchTab('queue'));
+
+        // Hızlı saat slotları
+        dom.quickSlotButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            dom.preferredSlot.value = btn.getAttribute('data-slot') || '';
+            dom.errPreferredSlot.classList.add('hidden');
+            dom.preferredSlot.classList.remove('border-rose-500');
+          });
+        });
+
+        // Karakter sayacı
+        dom.messageTopic.addEventListener('input', () => {
+          dom.charCountLabel.textContent = `${dom.messageTopic.value.length} / 400`;
+        });
+
+        // Form gönderimi & sıfırlama
+        dom.appointmentForm.addEventListener('submit', handleFormSubmit);
+        dom.resetFormBtn.addEventListener('click', () => {
+          [
+            dom.errStudentName,
+            dom.errStudentNumber,
+            dom.errStudentEmail,
+            dom.errPreferredSlot,
+            dom.errMessageTopic,
+          ].forEach((el) => el.classList.add('hidden'));
+
+          [
+            dom.studentName,
+            dom.studentNumber,
+            dom.studentEmail,
+            dom.preferredSlot,
+            dom.messageTopic,
+          ].forEach((el) => el.classList.remove('border-rose-500'));
+
+          dom.charCountLabel.textContent = '0 / 400';
+        });
+
+        // Kuyruk filtreleme ve temizleme
+        dom.filterStatusSelect.addEventListener('change', (e) => {
+          state.filterStatus = e.target.value;
+          renderQueue();
+        });
+
+        dom.clearAllRequestsBtn.addEventListener('click', () => {
+          if (state.requests.length === 0) {
+            showToast('Temizlenecek kayıt bulunmuyor.', 'info');
+            return;
+          }
+          openConfirmModal(
+            'Tüm Talepleri Temizle',
+            'Kayıtlı tüm randevu talepleri kalıcı olarak silinecek. Devam etmek istiyor musunuz?',
+            () => {
+              state.requests = [];
+              state.selectedRequestId = null;
+              saveRequestsToStorage();
+              renderConfirmationCard();
+              renderQueue();
+              showToast('Tüm randevu talepleri temizlendi.', 'info');
+            }
+          );
+        });
+
+        // Kuyruk kartları içi işlemler (delegasyon)
+        dom.requestsListContainer.addEventListener('change', (e) => {
+          const selectEl = e.target.closest('[data-req-status-select]');
+          if (!selectEl) return;
+          const reqId = selectEl.getAttribute('data-req-status-select');
+          const newReqStatus = selectEl.value;
+          const target = state.requests.find((r) => r.id === reqId);
+          if (target) {
+            target.status = newReqStatus;
+            saveRequestsToStorage();
+            if (state.selectedRequestId === reqId) {
+              renderConfirmationCard();
+            }
+            showToast(`Talep (${target.refCode}) durumu "${newReqStatus}" olarak güncellendi.`, 'info');
+          }
+        });
+
+        dom.requestsListContainer.addEventListener('click', (e) => {
+          const inspectBtn = e.target.closest('[data-inspect-req]');
+          if (inspectBtn) {
+            const reqId = inspectBtn.getAttribute('data-inspect-req');
+            state.selectedRequestId = reqId;
+            renderConfirmationCard();
+            switchTab('form');
+            showToast('Seçilen talep özet kartında gösteriliyor.', 'info');
+            return;
+          }
+
+          const deleteBtn = e.target.closest('[data-delete-req]');
+          if (deleteBtn) {
+            const reqId = deleteBtn.getAttribute('data-delete-req');
+            const target = state.requests.find((r) => r.id === reqId);
+            if (!target) return;
+
+            openConfirmModal(
+              'Talebi Sil',
+              `${target.refCode} kodlu (${target.studentName}) randevu talebini silmek istiyor musunuz?`,
+              () => {
+                state.requests = state.requests.filter((r) => r.id !== reqId);
+                if (state.selectedRequestId === reqId) {
+                  state.selectedRequestId = state.requests[0] ? state.requests[0].id : null;
+                }
+                saveRequestsToStorage();
+                renderConfirmationCard();
+                renderQueue();
+                showToast(`${target.refCode} kodlu talep silindi.`, 'info');
+              }
+            );
+          }
+        });
+
+        // Onay modal butonları
+        dom.cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+        dom.acceptConfirmBtn.addEventListener('click', () => {
+          const cb = state.pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+
+        // QR modal butonları
+        dom.openQrModalBtn.addEventListener('click', openQrModal);
+        dom.openQrModalBtnSecondary.addEventListener('click', openQrModal);
+        dom.closeQrModalBtn.addEventListener('click', closeQrModal);
+        dom.regenerateQrBtn.addEventListener('click', updateQrPreview);
+        dom.copyQrUrlBtn.addEventListener('click', copyTargetUrl);
+        dom.downloadQrPngBtn.addEventListener('click', downloadQrPng);
+
+        // Escape tuşu ile açık modalları kapatma
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!dom.qrModal.classList.contains('hidden')) closeQrModal();
+            if (!dom.confirmModal.classList.contains('hidden')) closeConfirmModal();
+          }
+        });
+      }
+
+      /**
+       * Uygulamayı başlatır.
+       */
+      function init() {
+        loadFromStorage();
+        renderStatusBanner();
+        renderConfirmationCard();
+        renderQueue();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
